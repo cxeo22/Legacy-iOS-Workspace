@@ -1,0 +1,122 @@
+[
+  {
+    "feature": "Device information",
+    "status": "Integrated",
+    "details": "Structured read-only device service report."
+  },
+  {
+    "feature": "Battery charge / cycles / capacity",
+    "status": "Integrated when reported",
+    "details": "Missing measurements remain unavailable; no invented health score."
+  },
+  {
+    "feature": "Storage report",
+    "status": "Integrated when reported",
+    "details": "Reported capacities and free space from lockdown."
+  },
+  {
+    "feature": "Diagnostics",
+    "status": "Integrated when reported",
+    "details": "Original device diagnostics service data; not a 3uTools authenticity report."
+  },
+  {
+    "feature": "Apps: list, install, remove",
+    "status": "Integrated",
+    "details": "Requires pairing, device support and valid application signing."
+  },
+  {
+    "feature": "Backup / restore",
+    "status": "Integrated",
+    "details": "Native idevicebackup2; encrypted/password workflows are not exposed."
+  },
+  {
+    "feature": "Recovery entry / exit",
+    "status": "Integrated",
+    "details": "Normal UDID for entry, explicit ECID for exit."
+  },
+  {
+    "feature": "Screenshot",
+    "status": "Integrated when supported",
+    "details": "Requires the device screenshot service; not live mirroring."
+  },
+  {
+    "feature": "Reboot / shutdown",
+    "status": "Integrated",
+    "details": "Explicit target and confirmation."
+  },
+  {
+    "feature": "IPSW inspection / model match",
+    "status": "Integrated",
+    "details": "Does not verify Apple signing, SEP/baseband or downgrade eligibility."
+  },
+  {
+    "feature": "Ringtone creation",
+    "status": "Integrated locally",
+    "details": "Requires ffmpeg. Device ringtone import is not implemented."
+  },
+  {
+    "feature": "Image compression / conversion",
+    "status": "Integrated locally",
+    "details": "Writes a new file; no automatic photo-library synchronization."
+  },
+  {
+    "feature": "Legacy OTA / SHSH / powdersn0w / jailbreak",
+    "status": "Advanced engine only",
+    "details": "Original workflows still use the upstream interactive engine. Not converted into native forms yet."
+  },
+  {
+    "feature": "SSH ramdisk / onboard blobs / TrollStore",
+    "status": "Advanced engine only",
+    "details": "Original device/firmware restrictions remain."
+  },
+  {
+    "feature": "Photos, music, video and e-book transfer",
+    "status": "Not integrated",
+    "details": "No full AFC/media-library manager is implemented."
+  },
+  {
+    "feature": "Contacts / messages / deduplication",
+    "status": "Not integrated",
+    "details": "No private contacts or messaging service integration is implemented."
+  },
+  {
+    "feature": "3uTools verification / replacement-part scoring",
+    "status": "Unavailable",
+    "details": "Proprietary comparison databases/algorithms are not included. No genuine/refurbished verdict is produced."
+  },
+  {
+    "feature": "Touch, cameras, Face ID and accessory tests",
+    "status": "Not automated",
+    "details": "No device-side test agent or private diagnostics implementation is included."
+  },
+  {
+    "feature": "Battery repair / Error 1110 repair / deep clean",
+    "status": "Unavailable",
+    "details": "No implementation of proprietary repair/flash routines."
+  },
+  {
+    "feature": "App marketplace / Apple-ID-free downloads",
+    "status": "Unavailable",
+    "details": "No 3uTools marketplace or signing service is included."
+  },
+  {
+    "feature": "Screen mirroring / recording / AirPlayer",
+    "status": "Not integrated",
+    "details": "A saved screenshot is not real-time screen access."
+  },
+  {
+    "feature": "Virtual location / stop updates / batch activate-erase",
+    "status": "Not integrated",
+    "details": "No controls are exposed for these operations."
+  },
+  {
+    "feature": "IPA signing / IPCC / profiles / boot-sector backup",
+    "status": "Not integrated",
+    "details": "Requires separate signing and device-specific workflows."
+  },
+  {
+    "feature": "Audio tag editing / format tools / label printing",
+    "status": "Not integrated",
+    "details": "Only local ringtone and image conversion are implemented."
+  }
+]

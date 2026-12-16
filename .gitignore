@@ -1,0 +1,11 @@
+.venv/
+.qa-deps/
+__pycache__/
+*.pyc
+engine/saved/
+engine/tmp*/
+*.ipsw
+
+.qa-*/
+.updates/
+qt-3d-check.json

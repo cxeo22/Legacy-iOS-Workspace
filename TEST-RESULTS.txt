@@ -1,0 +1,36 @@
+Graphical device-manager validation on the Windows development host:
+
+31 automated tests: 30 passed, 1 skipped.
+
+Passed:
+- Original engine command construction/options and unchanged original hashes.
+- Original advanced window and terminal rendering/input checks.
+- Pure-black/neutral-color UI assertions and phone asset loading.
+- All 10 new device-manager pages construct and navigate through buttons.
+- App filtering and diagnostics table rendering from fixtures.
+- No device execution without a selected target; busy-state guards.
+- XML, prefixed XML and binary device response parsing.
+- Battery fields remain absent when unsupported; capacity ratio uses available source values only.
+- Partial service errors remain visible rather than becoming guessed values.
+- Old and modern ideviceinstaller command forms.
+- Explicit ECID targeting and rejected invalid backend paths.
+- Subprocess arguments use arrays with shell=False; command failures remain errors.
+- Binary IPSW manifests and mismatch/eligibility caveats.
+- Local ringtone destination protection and duration/output-format arguments.
+- Device changes clear previous reports.
+- Proprietary verification is labelled unavailable.
+
+Skipped: real Linux PTY/controlling-terminal integration (requires Linux).
+
+Visual QA: rendered and inspected the new pure-black device workspace. No fake connected-device values were inserted.
+
+Not validated: Linux package installation; physical USB pairing/info/diagnostics; actual app install/removal; real backups or restores; recovery/reboot/shutdown; screenshot; real ffmpeg audio conversion on Linux; upstream exploits and firmware workflows. No device was modified. Mocked backend and GUI tests do not prove hardware compatibility.
+
+Current build: 34 tests run, 33 passed, 1 skipped (Linux PTY).
+Verified updater checksum rejection, staging, backup and preservation of engine saved data.
+Browser WebGL: real Three.js phone rendered with Apple logo; spin and pause verified.
+Qt offscreen WebEngine loaded the local scene but the host GPU lost its context; static fallback is provided. Native Linux GPU/USB compatibility remains unverified.
+GitHub publishing blocked: current CLI user Gabriel143M cannot create repositories under cxeo22.
+
+Home dashboard: 24 reported fields across Battery, Storage & wireless, Hardware and System, with charge/storage meters and shortcuts. Empty/missing readings are not synthesized.
+Latest validation: 37 tests, 36 passed, 1 Linux-only skip. Dashboard formatting, invalid capacity/charge handling and missing data tested. No physical iPhone connected for validation.
