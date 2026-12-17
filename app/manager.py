@@ -58,7 +58,7 @@ def metrics(data):
 class DeviceManager(QMainWindow):
  def __init__(self):
   super().__init__();self.setWindowTitle('Legacy iOS · Device workspace');self.resize(1360,900);self.setMinimumSize(1100,740);self.busy=False;self.worker=None;self.legacy=None;self.device_info={};self.app_records=[];self.reports={};self.firmware={};self.full_info=False;self.pool=QThreadPool(self);self.pool.setMaxThreadCount(1)
-  self.names=['Device','Health','Apps','Backup','Firmware','Recovery','Tools','Features','Activity','Settings'];self.nav=[]
+  self.names=['Device','Health','Apps','Backup','Firmware','Recovery','Tools','Features','Activity','AI Assistant','Settings'];self.nav=[]
   root=QWidget();root.setObjectName('Root');self.setCentralWidget(root);outer=QHBoxLayout(root);outer.setContentsMargins(17,17,23,17);outer.setSpacing(26)
   side=QFrame();side.setObjectName('Side');side.setFixedWidth(221);sl=QVBoxLayout(side);sl.setContentsMargins(17,25,17,20);sl.setSpacing(4);sl.addWidget(label('LEGACY iOS','Brand'));sl.addWidget(label('DEVICE WORKSPACE','Eyebrow'));sl.addSpacing(24)
   for i,name in enumerate(self.names):
@@ -68,7 +68,7 @@ class DeviceManager(QMainWindow):
   self.operation=QProgressBar();self.operation.setRange(0,0);self.operation.setFixedHeight(5);self.operation.hide();right.addWidget(self.operation)
   self.stack=QStackedWidget();right.addWidget(self.stack,1);outer.addLayout(right,1)
   self.logbox=QPlainTextEdit();self.logbox.setObjectName('Terminal');self.logbox.setReadOnly(True)
-  self.build_device();self.build_diagnostics();self.build_apps();self.build_backups();self.build_firmware();self.build_recovery();self.build_media();self.build_capabilities();self.build_activity();self.build_setup();self.navigate(0)
+  self.build_device();self.build_diagnostics();self.build_apps();self.build_backups();self.build_firmware();self.build_recovery();self.build_media();self.build_capabilities();self.build_activity();self.build_assistant();self.build_setup();self.navigate(0)
   self.statusBar().showMessage('Connect your iPhone to begin.')
   if platform.system()=='Linux':QTimer.singleShot(400,self.discover)
  def navigate(self,index):
@@ -84,7 +84,7 @@ class DeviceManager(QMainWindow):
   for widget in self.stat_values:widget.setText('—')
   self.show_overview({})
   self.device_name.setText('Your iPhone.\nAll in one place.');self.device_note.setText('Connect your iPhone, then refresh its details.')
- def job(self,name,fn,callback=None):
+ def job(self,name,fn,callback=None,progress=None):
   if self.busy or (self.legacy and self.legacy.terminal.running()):QMessageBox.information(self,'Operation active','Finish the current operation before starting another.');return
   self.busy=True;self.operation.show();self.device_picker.setEnabled(False);self.refresh_button.setEnabled(False);self.statusBar().showMessage(name+'…');self.log(name+' started');w=Work(fn);self.worker=w
   def result(data):
@@ -93,7 +93,9 @@ class DeviceManager(QMainWindow):
    self.statusBar().showMessage(name+' · done.');self.log(name+' completed')
   def error(text):self.statusBar().showMessage(name+' failed');self.log(name+' failed: '+text);QMessageBox.warning(self,name,text)
   def done():self.busy=False;self.operation.hide();self.device_picker.setEnabled(True);self.refresh_button.setEnabled(True);self.worker=None
-  w.signals.result.connect(result);w.signals.error.connect(error);w.signals.log.connect(self.log);w.signals.done.connect(done);self.pool.start(w)
+  w.signals.result.connect(result);w.signals.error.connect(error);w.signals.log.connect(self.log);w.signals.done.connect(done)
+  if progress:w.signals.log.connect(progress)
+  self.pool.start(w)
  def target_job(self,name,fn,callback=None,warning=None):
   if self.busy or (self.legacy and self.legacy.terminal.running()):QMessageBox.information(self,'Operation active','Finish the current operation first.');return
   try:udid=self.selected()
@@ -238,6 +240,9 @@ class DeviceManager(QMainWindow):
   w,v=page();v.addWidget(label('An honest feature inventory: integrated functions, advanced engine workflows, and proprietary or missing capabilities.','Subtitle'));t=table(['Capability','Status','Details']);rows(t,CAPABILITIES);t.setWordWrap(True);t.resizeRowsToContents();v.addWidget(t,1);v.addWidget(label('This application does not contain 3uTools software, its verification database, app marketplace or private repair algorithms. It uses independent open device-service implementations.'));self.addpage(w)
  def build_activity(self):
   w,v=page();v.addWidget(label('Operation history is secondary to the graphical pages. No terminal input is required for integrated functions.','Subtitle'));v.addWidget(self.logbox,1);v.addWidget(button('Export reports',lambda:self.export_report(None)));self.addpage(w)
+ def build_assistant(self):
+  from assistant_ui import build_assistant
+  self.addpage(build_assistant(self),True)
  def check_updates(self):
   from updater import latest
   self.job('Check for updates',lambda r:latest(),self.update_found)

@@ -80,8 +80,8 @@ class ManagerTests(unittest.TestCase):
  def test_all_graphical_pages_construct_and_navigate(self):
   w=self.new()
   try:
-   self.assertEqual(w.stack.count(),10);self.assertNotIn('Session',w.names)
-   for i in range(10):w.nav[i].click();self.assertEqual(w.stack.currentIndex(),i)
+   self.assertEqual(w.stack.count(),11);self.assertNotIn('Session',w.names)
+   for i in range(11):w.nav[i].click();self.assertEqual(w.stack.currentIndex(),i)
   finally:w.close()
  def test_diagnostics_and_app_tables_render_structured_data(self):
   w=self.new()
@@ -113,5 +113,16 @@ class ManagerTests(unittest.TestCase):
   from manager import CAPABILITIES
   row=next(row for row in CAPABILITIES if row[0].startswith('3uTools verification'))
   self.assertEqual(row[1],'Unavailable')
+
+ def test_assistant_requires_review_and_approval(self):
+  w=self.new()
+  try:
+   w.device_picker.addItem('Test device','a'*40);w.device_picker.setCurrentIndex(0);w.assistant_create.click()
+   self.assertEqual(w.assistant_steps.rowCount(),5);self.assertTrue(w.assistant_run.isEnabled())
+   from PySide6.QtWidgets import QMessageBox
+   with patch('assistant_ui.QMessageBox.question',return_value=QMessageBox.No),patch.object(w,'job') as job:
+    w.assistant_run.click();job.assert_not_called()
+   w.device_picker.clear();self.assertFalse(w.assistant_run.isEnabled());self.assertIsNone(w.assistant_state['plan'])
+  finally:w.close()
 
 if __name__=='__main__':unittest.main()

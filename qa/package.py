@@ -6,6 +6,7 @@ if args.version:
  p=root/'release.json';config=json.loads(p.read_text(encoding='utf-8-sig'));config['version']=args.version;p.write_text(json.dumps(config,indent=2)+'\n',encoding='utf-8')
 def include(p):
  rel=p.relative_to(root)
+ if rel.parts[0]=='qa' and p.name not in ('package.py','check_qt_webengine.py'):return False
  return p.is_file() and not p.is_symlink() and not any(s.startswith('.qa-') or s in ('.git','.venv','.updates','__pycache__','saved') for s in rel.parts) and p.suffix!='.pyc' and not p.name.startswith('preview-qt') and p.name!='qt-3d-check.json' and p.name not in ('finish.py','repair.py','fix_path.py')
 files=[p for p in root.rglob('*') if include(p)]
 outputs=[]

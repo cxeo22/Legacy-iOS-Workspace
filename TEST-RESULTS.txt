@@ -30,7 +30,9 @@ Current build: 34 tests run, 33 passed, 1 skipped (Linux PTY).
 Verified updater checksum rejection, staging, backup and preservation of engine saved data.
 Browser WebGL: real Three.js phone rendered with Apple logo; spin and pause verified.
 Qt offscreen WebEngine loaded the local scene but the host GPU lost its context; static fallback is provided. Native Linux GPU/USB compatibility remains unverified.
-GitHub publishing blocked: current CLI user Gabriel143M cannot create repositories under cxeo22.
+Repository and initial release subsequently published under cxeo22.
 
 Home dashboard: 24 reported fields across Battery, Storage & wireless, Hardware and System, with charge/storage meters and shortcuts. Empty/missing readings are not synthesized.
 Latest validation: 37 tests, 36 passed, 1 Linux-only skip. Dashboard formatting, invalid capacity/charge handling and missing data tested. No physical iPhone connected for validation.
+
+Assistant build: 47 tests run; 46 passed, 1 Linux PTY skip. Tested approval requirement, exact action execution/target, malformed model responses, shell-action rejection, cancellation, stop-on-failure, device-change invalidation and mocked OpenAI/Gemini HTTP formats. No live AI API key was available; no paid API call or physical device write was performed.

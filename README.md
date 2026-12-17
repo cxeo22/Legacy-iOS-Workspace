@@ -74,3 +74,13 @@ Three.js is credited under MIT; no proprietary 3uTools source or services are in
 ## Home dashboard
 
 The Device home screen shows reported hardware identifiers, iOS/build/activation, battery charge and charging status, cycles and capacity, data-volume usage, wireless addresses and baseband version. Battery charge and used-data meters appear only for valid readings. Capacity ratio is calculated from reported full-charge and design capacity; it is not a parts-authenticity verdict. Missing fields remain Not reported. Refresh reads the selected device; changing devices clears old readings. Shortcuts open Health, Apps, Backup and Tools.
+
+## AI Assistant
+
+Choose a built-in troubleshooting plan or a custom AI request. Gemini and OpenAI are supported. Custom planning needs your own provider key, entered for the session or configured as GEMINI_API_KEY / GOOGLE_API_KEY / OPENAI_API_KEY. No provider keys are included. ReTweaks' source stores no literal Gemini keys; its existing GitHub build secret cannot be retrieved by this app. The license keys are unrelated.
+
+Review the action table, then select Run approved plan and confirm. The executor accepts only ten predefined actions: device discovery, information, battery, storage, diagnostics, Trust validation/pairing, restart, checking app releases, and downloading verified updates. It cannot run generated shell commands, arbitrary scripts, install unrelated packages or perform firmware restores. Stop waits for the current action to finish; errors stop remaining actions. Changing the request/device invalidates approval.
+
+Only your typed custom request and the supported action descriptions are sent to the selected provider. Device identifiers and reports are not automatically uploaded. Typed requests can contain anything you choose to share; API billing and model availability are controlled by your provider. Built-in plans work offline except GitHub update actions. Both provider integrations are tested with fixtures; a live paid API call has not been made.
+
+Gemini request format informed by the owner's ReTweaks integration (cxeo22/Perf, core/ai_assistant.py and ai/GeminiChat.cs); this Linux planner/executor is independently implemented. Official API documentation: https://ai.google.dev/api/generate-content and https://developers.openai.com/api/docs/quickstart
