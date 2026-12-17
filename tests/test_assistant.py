@@ -25,13 +25,13 @@ class AssistantTests(unittest.TestCase):
   runner=Mock();cancel=threading.Event();cancel.set()
   self.assertEqual(execute(Plan(('discover',)),runner,approved=True,cancel=cancel),{});runner.discover.assert_not_called()
  def test_custom_ai_sends_no_target_or_device_results(self):
-  response=Mock();response.read.return_value=json.dumps({'output':[{'type':'message','content':[{'type':'output_text','text':'{"actions":["battery"]}'}]}]}).encode();response.__enter__=Mock(return_value=response);response.__exit__=Mock(return_value=False)
+  response=Mock();response.read.return_value=json.dumps({'candidates':[{'content':{'parts':[{'text':'{"actions":["battery"]}'}]}}]}).encode();response.__enter__=Mock(return_value=response);response.__exit__=Mock(return_value=False)
   opener=Mock();opener.open.return_value=response
   with patch('assistant_backend.urllib.request.build_opener',return_value=opener):
    plan=generate('Check battery','fixture-key','model',U)
-  req=opener.open.call_args.args[0];self.assertNotIn(U,req.data.decode());self.assertNotIn('fixture-key',req.data.decode());self.assertEqual(plan.actions,('battery',));self.assertEqual(req.full_url,'https://api.openai.com/v1/responses')
+  req=opener.open.call_args.args[0];self.assertNotIn(U,req.data.decode());self.assertNotIn('fixture-key',req.data.decode());self.assertEqual(plan.actions,('battery',));self.assertTrue(req.full_url.startswith('https://generativelanguage.googleapis.com/'))
  def test_missing_key_has_useful_error(self):
-  with patch.dict(os.environ,{},clear=True):
+  with patch('assistant_backend.load_key',side_effect=ValueError('Shared Gemini API key is not configured.')):
    with self.assertRaisesRegex(ValueError,'API key'):generate('test')
  def test_local_update_plan_needs_no_device(self):
   self.assertEqual(local_plan('Download latest app update').actions,('check_updates','download_update'))
@@ -46,3 +46,19 @@ class AssistantTests(unittest.TestCase):
   response.read.return_value=json.dumps({'candidates':[{'content':{'parts':[{'text':'{"actions":["shell"]}'}]}}]}).encode()
   with patch('assistant_backend.urllib.request.build_opener',return_value=opener):
    with self.assertRaises(ValueError):generate('test','fixture-key','gemini-model',U,'Gemini')
+
+ def test_phone_summary_excludes_identifiers_and_invalid_values(self):
+  from assistant_backend import phone_context
+  data=phone_context({'ProductType':'iPhone3,1','UniqueDeviceID':U,'SerialNumber':'private','DeviceName':'private name','WiFiAddress':'private'}, {'Summary':{'Charge (%)':44,'Cycle count':123,'Reported data':{'secret':'private'}}}, {'TotalDataCapacity':100,'TotalDataAvailable':float('nan')})
+  self.assertEqual(data['ProductType'],'iPhone3,1');self.assertEqual(data['Charge (%)'],44);self.assertNotIn('UniqueDeviceID',data);self.assertNotIn('SerialNumber',data);self.assertNotIn('TotalDataAvailable',data);self.assertNotIn('private',json.dumps(data))
+ def test_backup_requires_reviewed_path_before_any_action(self):
+  runner=Mock()
+  with self.assertRaises(ValueError):execute(Plan(('battery','backup'),U),runner,approved=True)
+  runner.battery.assert_not_called()
+ def test_backup_uses_exact_user_selected_folder(self):
+  import tempfile
+  with tempfile.TemporaryDirectory() as folder:
+   runner=Mock();plan=Plan(('backup',),U,(('backup',folder),));execute(plan,runner,approved=True);runner.backup.assert_called_once_with(U,folder);self.assertIn(folder,plan.lines()[0])
+ def test_rejects_extra_file_selections_and_old_provider(self):
+  with self.assertRaises(ValueError):Plan(('battery',),U,(('backup','/tmp'),))
+  with self.assertRaisesRegex(ValueError,'Gemini only'):generate('test','fixture',provider='OpenAI')

@@ -12,6 +12,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Configure owner-authorized shared Gemini key
+        run: python qa/inject_gemini.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - run: python qa/package.py --version "${{ github.ref_name }}"
       - run: gh release create "$GITHUB_REF_NAME" ../Legacy-iOS-Linux-UI.zip ../Legacy-iOS-Linux-UI.tar.gz ../SHA256SUMS.txt --generate-notes
         env:

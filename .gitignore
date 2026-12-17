@@ -9,3 +9,6 @@ engine/tmp*/
 .qa-*/
 .updates/
 qt-3d-check.json
+
+.private/
+app/_gemini_builtin.py
