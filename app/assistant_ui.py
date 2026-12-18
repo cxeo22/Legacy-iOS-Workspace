@@ -23,7 +23,7 @@ def build_assistant(owner):
   if revision!=state['revision']:return
   bindings=[]
   for action in plan.actions:
-   if action=='backup':path=QFileDialog.getExistingDirectory(owner,'Choose where to create a new backup')
+   if action in ('backup','crash_reports'):path=QFileDialog.getExistingDirectory(owner,'Choose where to create a new backup')
    elif action=='screenshot':path,_=QFileDialog.getSaveFileName(owner,'Save a new device screenshot','iphone-screenshot.png','PNG image (*.png)')
    elif action=='install_ipa':path,_=QFileDialog.getOpenFileName(owner,'Choose signed IPA to install','','IPA (*.ipa)')
    else:continue
@@ -77,6 +77,7 @@ def build_assistant(owner):
   import json
   output.setPlainText(json.dumps(data,indent=2,default=str));owner.reports['Assistant results']=data
   if 'checkra1n_open' in data:owner.navigate(owner.names.index('checkra1n'))
+  if 'media_open' in data:owner.navigate(owner.names.index('Files & Photos'))
  def show_ai_fields(*args):prompt.setVisible(topic.currentIndex()==6)
  topic.currentIndexChanged.connect(show_ai_fields);show_ai_fields()
  topic.currentIndexChanged.connect(invalidate);prompt.textChanged.connect(invalidate);owner.device_picker.currentIndexChanged.connect(invalidate)

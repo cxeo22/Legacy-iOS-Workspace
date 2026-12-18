@@ -8,7 +8,7 @@ if args.version:
 def include(p):
  rel=p.relative_to(root)
  if rel.parts[0]=='qa' and p.name not in ('package.py','check_qt_webengine.py','inject_gemini.py'):return False
- return p.is_file() and not p.is_symlink() and not any(s.startswith('.qa-') or s in ('.git','.tools','.private','.venv','.updates','__pycache__','saved') for s in rel.parts) and p.suffix!='.pyc' and not p.name.startswith('preview-qt') and p.name!='qt-3d-check.json' and p.name not in ('finish.py','repair.py','fix_path.py')
+ return p.is_file() and not p.is_symlink() and not any(s.startswith('.qa-') or s in ('.git','.mounts','.tools','.private','.venv','.updates','__pycache__','saved') for s in rel.parts) and p.suffix!='.pyc' and not p.name.startswith('preview-qt') and p.name!='qt-3d-check.json' and p.name not in ('finish.py','repair.py','fix_path.py')
 files=[p for p in root.rglob('*') if include(p)]
 outputs=[]
 for kind in ('zip','tar.gz'):

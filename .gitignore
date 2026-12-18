@@ -14,3 +14,5 @@ qt-3d-check.json
 app/_gemini_builtin.py
 
 .tools/
+
+.mounts/

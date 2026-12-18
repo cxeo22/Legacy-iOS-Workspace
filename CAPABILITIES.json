@@ -1,5 +1,20 @@
 [
   {
+    "feature": "Crash-report export",
+    "status": "Integrated when supported",
+    "details": "Copies via idevicecrashreport --keep; device originals retained."
+  },
+  {
+    "feature": "Local backup catalog",
+    "status": "Integrated locally",
+    "details": "Reads bounded metadata; does not verify complete backup contents."
+  },
+  {
+    "feature": "checkra1n workflow",
+    "status": "Integrated with official binary",
+    "details": "Host/USB checks, verified download, interactive session and post-connection checks. Hardware restrictions remain; no active-jailbreak verdict."
+  },
+  {
     "feature": "Device information",
     "status": "Integrated",
     "details": "Structured read-only device service report."
@@ -70,9 +85,9 @@
     "details": "Original device/firmware restrictions remain."
   },
   {
-    "feature": "Photos, music, video and e-book transfer",
-    "status": "Not integrated",
-    "details": "No full AFC/media-library manager is implemented."
+    "feature": "AFC media / app documents export",
+    "status": "Integrated read-only",
+    "details": "Browse and export media/DCIM and allowed app Documents through ifuse. No music-library synchronization or arbitrary private app access."
   },
   {
     "feature": "Contacts / messages / deduplication",

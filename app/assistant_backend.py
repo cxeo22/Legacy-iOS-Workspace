@@ -2,6 +2,11 @@
 import json,os,re,threading,urllib.request,urllib.error
 from dataclasses import dataclass
 ACTIONS={
+ 'checkra1n_environment':('Check jailbreak host','Check Linux, CPU, official binary and USB modes','Read-only host checks'),
+ 'checkra1n_postflight':('Verify connection after checkra1n','Read normal-mode connection, pairing and package-manager app presence','Does not prove active jailbreak privileges'),
+ 'media_open':('Open Files & Photos','Open the read-only media browser','Connect and export remain explicit UI actions'),
+ 'device_services':('Read device services','Query battery, storage and iTunes service fields','Read-only device data kept local'),
+ 'crash_reports':('Copy crash reports','Copy crash logs to a new folder you choose','Device originals are retained; local files may contain personal data'),
  'checkra1n_check':('Check checkra1n support','Read model/iOS and check Linux eligibility','No device changes'),
  'checkra1n_download':('Download checkra1n','Download official Linux binary and verify pinned SHA256','Writes the local tools folder; no execution'),
  'checkra1n_open':('Open checkra1n page','Open preparation and interactive-launch controls','No jailbreak starts; launch needs separate confirmation'),
@@ -22,8 +27,8 @@ ACTIONS={
  'check_updates':('Check app updates','Read latest release from cxeo22/Legacy-iOS-Workspace','Contacts GitHub'),
  'download_update':('Download app update','Download and checksum-verify latest GitHub ZIP; stage for next launch','Writes .updates; app files change next launch'),
 }
-PATH_ACTIONS={'backup','screenshot','install_ipa'}
-DEVICE_ACTIONS=set(ACTIONS)-{'discover','check_updates','download_update','checkra1n_download','checkra1n_open'}
+PATH_ACTIONS={'crash_reports','backup','screenshot','install_ipa'}
+DEVICE_ACTIONS=set(ACTIONS)-{'discover','check_updates','download_update','checkra1n_download','checkra1n_open','checkra1n_environment','media_open'}
 @dataclass(frozen=True)
 class Plan:
  actions:tuple
@@ -53,7 +58,7 @@ def parse_plan(raw,target=''):
  if not isinstance(data,dict) or set(data)!={'actions'} or not isinstance(data['actions'],list):raise ValueError('Expected an action list; no commands were run.')
  return Plan(tuple(data['actions']),target)
 def local_plan(topic,target=''):
- plans={'Check my iPhone':('validate_pairing','device_info','battery','storage','diagnostics'),'Fix Trust connection':('pair_device','validate_pairing','device_info'),'Download latest app update':('check_updates','download_update'),'Back up my iPhone':('backup',),'Capture screenshot':('screenshot',),'Prepare checkra1n':('checkra1n_check','checkra1n_download','checkra1n_open')}
+ plans={'Check my iPhone':('validate_pairing','device_info','battery','storage','diagnostics'),'Fix Trust connection':('pair_device','validate_pairing','device_info'),'Download latest app update':('check_updates','download_update'),'Back up my iPhone':('backup',),'Capture screenshot':('screenshot',),'Prepare checkra1n':('checkra1n_environment','checkra1n_check','checkra1n_download','checkra1n_open')}
  if topic not in plans:raise ValueError('Choose a built-in plan or use AI for a custom request.')
  return Plan(plans[topic],target)
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -79,10 +84,28 @@ def phone_context(info=None,battery=None,storage=None):
    if isinstance(value,(int,float,bool)) and math.isfinite(value) and value>=0:result[key]=value
  return result
 
-def generate(prompt,key='',model='gemini-3.8-flash',target='',provider='Gemini',context=None):
+_MODEL_CACHE={}
+def choose_model(key):
+ import hashlib,time
+ cache_key=hashlib.sha256(key.encode()).hexdigest();cached=_MODEL_CACHE.get(cache_key)
+ if cached and time.monotonic()-cached[0]<1800:return cached[1]
+ req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',headers={'x-goog-api-key':key})
+ try:
+  with urllib.request.build_opener(NoRedirect).open(req,timeout=25) as response:raw=response.read(1_000_001)
+  if len(raw)>1_000_000:raise ValueError('Gemini model list exceeded the size limit.')
+  data=json.loads(raw)
+ except urllib.error.HTTPError as exc:raise ValueError(f'Gemini model lookup returned HTTP {exc.code}. The shared key may need attention.') from None
+ except (urllib.error.URLError,TimeoutError):raise ValueError('Could not retrieve Gemini models. Check the connection.') from None
+ names={item.get('name','').removeprefix('models/') for item in data.get('models',[]) if 'generateContent' in item.get('supportedGenerationMethods',[])}
+ for name in ('gemini-flash-lite-latest','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-flash-latest','gemini-2.5-flash'):
+  if name in names:_MODEL_CACHE[cache_key]=(time.monotonic(),name);return name
+ raise ValueError('No configured text-planning model is available for the shared Gemini key.')
+
+def generate(prompt,key='',model='auto',target='',provider='Gemini',context=None):
  if provider!='Gemini':raise ValueError('This assistant uses Gemini only.')
  key=key.strip() or load_key()
  if not prompt.strip() or len(prompt)>6000:raise ValueError('Enter a request of up to 6,000 characters.')
+ if model=='auto':model=choose_model(key)
  if not re.fullmatch('[A-Za-z0-9._-]{1,100}',model):raise ValueError('Invalid model ID.')
  instructions=('Return only JSON with exactly one key actions, an array of at most 8 unique action IDs. Never return code, shell, URLs, or arguments. Use only supported actions matching the request. Do not add pairing, restart, shutdown, recovery or downloads unless requested. For checkra1n, offer compatibility checking, official download and opening the preparation page. Opening never starts the jailbreak. Do not claim unavailable tools exist. If unsupported, return {"actions":[]}. A selected device is '+('available' if target else 'not available')+'. Supported actions: '+json.dumps(ACTIONS))
  safe=phone_context(context,{'Summary':context or {}},context) if context else {}
@@ -109,7 +132,15 @@ def execute(plan,runner,approved=False,cancel=None,emit=lambda *args:None):
   if cancel.is_set():emit(index,'Skipped — stopped');break
   emit(index,'Running')
   try:
-   if action=='checkra1n_check':
+   if action=='checkra1n_environment':
+    from checkra1n_backend import environment
+    result=environment()
+   elif action=='checkra1n_postflight':
+    from checkra1n_backend import postflight
+    result=postflight(runner,plan.target)
+   elif action=='media_open':result='Open Files & Photos; connect media manually.'
+   elif action=='device_services':result=runner.services(plan.target)
+   elif action=='checkra1n_check':
     from checkra1n_backend import compatibility
     result=compatibility(runner.info(plan.target))
    elif action=='checkra1n_download':

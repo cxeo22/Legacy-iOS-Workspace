@@ -96,3 +96,15 @@ The Start flow requires the backup/one-device checklist, explicit confirmation, 
 This integration conservatively allows known A8–A11 iPhone/iPad/iPod models on iOS 12–14.5, with A11/iOS 14 blocked for upstream passcode/BPR restrictions. A7/Linux, newer models and newer untested iOS versions are blocked. It does not toggle passcode, BPR or untested-version bypasses. A range check is not a promise of jailbreak success; the upstream tool applies its own checks. Read https://checkra.in/releases/0.12.4-beta and https://checkra.in/linux .
 
 The AI and built-in Prepare checkra1n plan can check compatibility, download the tool and open the preparation page. They cannot automatically start a jailbreak. Physical Linux USB/DFU/jailbreak execution has not been validated on the Windows development host. The official x86_64 binary checksum was independently verified without executing it.
+
+## Expanded device management
+
+Files & Photos mounts the selected phone's AFC media read-only through ifuse. Open DCIM, browse folders, and export selected files/folders to a new local destination. Existing files are preserved; parent traversal and external links are rejected. App Documents mode uses ifuse's documented --documents support and works only where the app/device permits it. Apps has a shortcut to fill the selected bundle ID. This is not full photo/music library synchronization or arbitrary app-private access. Disconnect before closing the app or launching checkra1n. The installer helper now includes ifuse; fusermount3 or fusermount must be available.
+
+Health includes battery/storage/iTunes service reports and crash-log export. Crash exports use --keep and a new dated folder, retaining device originals. Logs may contain personal information, remain local and are not sent to the AI. Backup can scan a selected library parent up to two directory levels and 1,000 folders for Info/Manifest/Status metadata. Catalog entries are not a guarantee that the backup is complete or restorable.
+
+The checkra1n workflow now includes host/CPU/binary checks, observed Apple USB mode, backup shortcut, official interactive session status, and post-run normal connection/pairing/package-manager checks. No package-manager app or exit code is treated as proof of active jailbreak privileges. The AI can prepare these checks, copy crash reports to a selected folder, read device services and open Files & Photos without silently mounting/exporting.
+
+These are independently implemented Linux device-management functions, not imported proprietary 3uTools source or a complete 3uTools clone. The official checkra1n binary still owns its exploit and DFU interaction; its full private implementation is not rewritten here. Physical Linux USB/FUSE/DFU workflows remain unvalidated on this Windows development host.
+
+Gemini planning now selects an available lightweight text model using the shared key’s model list, with a short in-memory cache. A live planning request succeeded and returned a check_updates action list without executing anything. It uses the same shared key, with no fallback to another credential.

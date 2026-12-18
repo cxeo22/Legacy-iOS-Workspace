@@ -13,3 +13,5 @@ The distributable does not include the development machine's Qt wheels or venv. 
 - Qt WebEngine: installed from PyPI via PySide6-Addons[webengine]; retains Qt/Chromium third-party licensing.
 
 - checkra1n: checkra1n team, proprietary upstream binary. Downloaded separately from the official website with pinned checksums; not bundled or reimplemented. https://checkra.in/
+
+- ifuse and libimobiledevice: external distribution packages used for read-only AFC/House Arrest mounts and device-service utilities. Their upstream licenses remain with the installed packages. https://github.com/libimobiledevice/ifuse and https://libimobiledevice.org/

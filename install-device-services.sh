@@ -9,5 +9,5 @@ printf 'Install open device-service tools from your configured Linux repositorie
 read -r answer
 [[ $answer == y || $answer == Y ]] || exit 0
 sudo apt-get update
-sudo apt-get install libimobiledevice-utils usbmuxd ideviceinstaller libirecovery-utils ffmpeg
+sudo apt-get install libimobiledevice-utils usbmuxd ideviceinstaller libirecovery-utils ifuse ffmpeg
 printf '\nDevice services installed. Reconnect and unlock your device, then use Find devices in the GUI.\n'

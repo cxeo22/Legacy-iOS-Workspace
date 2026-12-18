@@ -52,3 +52,35 @@ def prepare(runner,target):
  sudo=shutil.which('sudo')
  if not sudo:raise BackendError('sudo is required for interactive USB permissions.')
  return [sudo,str(binary()),'-t']
+
+
+def usb_modes(root=Path('/sys/bus/usb/devices')):
+ if platform.system()!='Linux':return {'USB mode':'Requires Linux'}
+ found=[]
+ if not root.is_dir():return {'USB mode':'USB sysfs unavailable'}
+ for device in root.iterdir():
+  try:
+   if (device/'idVendor').read_text().strip().lower()!='05ac':continue
+   pid=int((device/'idProduct').read_text().strip(),16)
+  except (OSError,ValueError):continue
+  mode='DFU' if pid==0x1227 else 'Recovery' if 0x1280<=pid<=0x1283 else 'Normal / other Apple USB'
+  found.append(mode)
+ return {'USB mode':', '.join(found) if found else 'No Apple USB device detected','Apple USB device count':len(found)}
+
+def environment():
+ data={'Host':platform.system(),'Tool version':VERSION,'sudo available':bool(shutil.which('sudo')),'USB access':'The interactive session requests sudo; the GUI stays unprivileged.'}
+ try:data['CPU build']=architecture();data['Binary verified']=verified()
+ except BackendError as exc:data['CPU build']=str(exc);data['Binary verified']=False
+ data.update(usb_modes());return data
+
+def postflight(runner,target):
+ info=runner.info(target);result={'Connection':'Normal-mode device service responded','Product':info.get('ProductType','Not reported'),'iOS':info.get('ProductVersion','Not reported')}
+ try:runner.validate(target);result['Trust']='Existing pairing validated'
+ except BackendError as exc:result['Trust']=str(exc)
+ try:
+  apps=runner.apps(target);known={'com.saurik.Cydia':'Cydia','org.coolstar.SileoStore':'Sileo','xyz.willy.Zebra':'Zebra'}
+  names=[known[a.get('CFBundleIdentifier')] for a in apps if a.get('CFBundleIdentifier') in known]
+  result['Package-manager apps']=', '.join(names) if names else 'None reported by the installation service'
+ except BackendError as exc:result['Package-manager apps']='Unavailable: '+str(exc)
+ result['Interpretation']='App presence and a normal USB connection do not prove that jailbreak privileges are active.'
+ return result

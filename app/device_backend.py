@@ -2,7 +2,7 @@
 import os,platform,shutil,subprocess,plistlib,re,json,time,zipfile,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
-TOOLS={'idevice_id','ideviceinfo','idevicepair','idevicediagnostics','ideviceinstaller','idevicebackup2','ideviceenterrecovery','irecovery','idevicescreenshot','ifuse','fusermount','fusermount3','ffmpeg'}
+TOOLS={'idevicecrashreport','idevice_id','ideviceinfo','idevicepair','idevicediagnostics','ideviceinstaller','idevicebackup2','ideviceenterrecovery','irecovery','idevicescreenshot','ifuse','fusermount','fusermount3','ffmpeg'}
 class BackendError(RuntimeError):pass
 
 def valid_udid(value):
@@ -138,3 +138,16 @@ class Runner:
   if not 0<=float(start) or not 0<float(duration)<=30:raise BackendError('Choose a non-negative start and a duration up to 30 seconds.')
   self.call('ffmpeg',['-nostdin','-n','-ss',str(float(start)),'-i',str(source),'-t',str(float(duration)),'-vn','-c:a','aac','-b:a','192k','-f','ipod',str(dest)],300)
   return {'File':str(dest),'Duration requested (seconds)':float(duration),'Result':'Local ringtone file created. Device import is not implemented.'}
+
+ def services(self,udid):
+  data={};errors={}
+  for name,domain in [('Battery service','com.apple.mobile.battery'),('Storage service','com.apple.disk_usage'),('iTunes service','com.apple.mobile.iTunes')]:
+   try:data[name]=plist_output(self.selected('ideviceinfo',udid,['-s','-x','-q',domain]))
+   except BackendError as exc:errors[name]=str(exc)
+  return {'Services':data,'Unavailable':errors}
+ def crash_reports(self,udid,directory):
+  valid_udid(udid);parent=Path(directory).resolve()
+  if not parent.is_dir():raise BackendError('Choose an existing destination directory.')
+  dest=parent/('iphone-crash-reports-'+str(time.time_ns()));dest.mkdir(exist_ok=False)
+  output=self.selected('idevicecrashreport',udid,['--keep',str(dest)],None).decode('utf-8','replace')
+  return {'Folder':str(dest),'Result':'Copied crash reports; originals retained on the device.','Backend output':output}
