@@ -86,3 +86,13 @@ Review the action table, then select Run approved plan and confirm. Supported op
 The assistant cannot perform every 3uTools or Legacy iOS operation. Firmware restores, app removal, backup restore and advanced original workflows remain in their dedicated pages with their existing confirmations. Gemini cannot execute arbitrary scripts or shell commands.
 
 The key was accepted by Google's model-list endpoint. Automated provider/executor tests use fixtures; physical Linux USB operations have not been validated on the Windows development host. Gemini protocol informed by the owner's ReTweaks integration, independently implemented here. https://ai.google.dev/api/generate-content
+
+## checkra1n
+
+A dedicated checkra1n page checks the selected model/iOS, downloads official Linux 0.12.4 beta with architecture-specific SHA256 verification, and opens the upstream interactive TUI in a separate window. The main GUI remains available for preparation and reports. The binary is downloaded from assets.checkra.in only; it is not redistributed in this package. No jailbreak runs during download or compatibility checks.
+
+The Start flow requires the backup/one-device checklist, explicit confirmation, exactly one selected normal-mode device, a freshly read eligibility check, verified binary and sudo. The official TUI handles its own Start/DFU steps and privilege prompt. Other device operations are blocked while that session runs. It cannot automatically target a UDID once a phone changes USB modes; unplug other iOS devices, including recovery/DFU devices, before launching.
+
+This integration conservatively allows known A8–A11 iPhone/iPad/iPod models on iOS 12–14.5, with A11/iOS 14 blocked for upstream passcode/BPR restrictions. A7/Linux, newer models and newer untested iOS versions are blocked. It does not toggle passcode, BPR or untested-version bypasses. A range check is not a promise of jailbreak success; the upstream tool applies its own checks. Read https://checkra.in/releases/0.12.4-beta and https://checkra.in/linux .
+
+The AI and built-in Prepare checkra1n plan can check compatibility, download the tool and open the preparation page. They cannot automatically start a jailbreak. Physical Linux USB/DFU/jailbreak execution has not been validated on the Windows development host. The official x86_64 binary checksum was independently verified without executing it.

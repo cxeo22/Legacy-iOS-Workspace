@@ -80,8 +80,8 @@ class ManagerTests(unittest.TestCase):
  def test_all_graphical_pages_construct_and_navigate(self):
   w=self.new()
   try:
-   self.assertEqual(w.stack.count(),11);self.assertNotIn('Session',w.names)
-   for i in range(11):w.nav[i].click();self.assertEqual(w.stack.currentIndex(),i)
+   self.assertEqual(w.stack.count(),12);self.assertNotIn('Session',w.names)
+   for i in range(12):w.nav[i].click();self.assertEqual(w.stack.currentIndex(),i)
   finally:w.close()
  def test_diagnostics_and_app_tables_render_structured_data(self):
   w=self.new()

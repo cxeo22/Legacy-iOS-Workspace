@@ -58,7 +58,7 @@ def metrics(data):
 class DeviceManager(QMainWindow):
  def __init__(self):
   super().__init__();self.setWindowTitle('Legacy iOS · Device workspace');self.resize(1360,900);self.setMinimumSize(1100,740);self.busy=False;self.worker=None;self.legacy=None;self.device_info={};self.app_records=[];self.reports={};self.firmware={};self.full_info=False;self.pool=QThreadPool(self);self.pool.setMaxThreadCount(1)
-  self.names=['Device','Health','Apps','Backup','Firmware','Recovery','Tools','Features','Activity','AI Assistant','Settings'];self.nav=[]
+  self.names=['Device','Health','Apps','Backup','Firmware','Recovery','Tools','Features','Activity','AI Assistant','checkra1n','Settings'];self.nav=[]
   root=QWidget();root.setObjectName('Root');self.setCentralWidget(root);outer=QHBoxLayout(root);outer.setContentsMargins(17,17,23,17);outer.setSpacing(26)
   side=QFrame();side.setObjectName('Side');side.setFixedWidth(221);sl=QVBoxLayout(side);sl.setContentsMargins(17,25,17,20);sl.setSpacing(4);sl.addWidget(label('LEGACY iOS','Brand'));sl.addWidget(label('DEVICE WORKSPACE','Eyebrow'));sl.addSpacing(24)
   for i,name in enumerate(self.names):
@@ -68,7 +68,7 @@ class DeviceManager(QMainWindow):
   self.operation=QProgressBar();self.operation.setRange(0,0);self.operation.setFixedHeight(5);self.operation.hide();right.addWidget(self.operation)
   self.stack=QStackedWidget();right.addWidget(self.stack,1);outer.addLayout(right,1)
   self.logbox=QPlainTextEdit();self.logbox.setObjectName('Terminal');self.logbox.setReadOnly(True)
-  self.build_device();self.build_diagnostics();self.build_apps();self.build_backups();self.build_firmware();self.build_recovery();self.build_media();self.build_capabilities();self.build_activity();self.build_assistant();self.build_setup();self.navigate(0)
+  self.build_device();self.build_diagnostics();self.build_apps();self.build_backups();self.build_firmware();self.build_recovery();self.build_media();self.build_capabilities();self.build_activity();self.build_assistant();self.build_checkra1n();self.build_setup();self.navigate(0)
   self.statusBar().showMessage('Connect your iPhone to begin.')
   if platform.system()=='Linux':QTimer.singleShot(400,self.discover)
  def navigate(self,index):
@@ -85,7 +85,7 @@ class DeviceManager(QMainWindow):
   self.show_overview({})
   self.device_name.setText('Your iPhone.\nAll in one place.');self.device_note.setText('Connect your iPhone, then refresh its details.')
  def job(self,name,fn,callback=None,progress=None):
-  if self.busy or (self.legacy and self.legacy.terminal.running()):QMessageBox.information(self,'Operation active','Finish the current operation before starting another.');return
+  if self.busy or self.checkra1n_running() or (self.legacy and self.legacy.terminal.running()):QMessageBox.information(self,'Operation active','Finish the current operation before starting another.');return
   self.busy=True;self.operation.show();self.device_picker.setEnabled(False);self.refresh_button.setEnabled(False);self.statusBar().showMessage(name+'…');self.log(name+' started');w=Work(fn);self.worker=w
   def result(data):
    self.reports[name]=data
@@ -97,7 +97,7 @@ class DeviceManager(QMainWindow):
   if progress:w.signals.log.connect(progress)
   self.pool.start(w)
  def target_job(self,name,fn,callback=None,warning=None):
-  if self.busy or (self.legacy and self.legacy.terminal.running()):QMessageBox.information(self,'Operation active','Finish the current operation first.');return
+  if self.busy or self.checkra1n_running() or (self.legacy and self.legacy.terminal.running()):QMessageBox.information(self,'Operation active','Finish the current operation first.');return
   try:udid=self.selected()
   except BackendError as e:QMessageBox.information(self,'Select device',str(e));return
   if warning and QMessageBox.warning(self,name,warning+'\n\nTarget UDID: '+udid+'\n\nContinue?',QMessageBox.Yes|QMessageBox.No)!=QMessageBox.Yes:return
@@ -240,6 +240,11 @@ class DeviceManager(QMainWindow):
   w,v=page();v.addWidget(label('An honest feature inventory: integrated functions, advanced engine workflows, and proprietary or missing capabilities.','Subtitle'));t=table(['Capability','Status','Details']);rows(t,CAPABILITIES);t.setWordWrap(True);t.resizeRowsToContents();v.addWidget(t,1);v.addWidget(label('This application does not contain 3uTools software, its verification database, app marketplace or private repair algorithms. It uses independent open device-service implementations.'));self.addpage(w)
  def build_activity(self):
   w,v=page();v.addWidget(label('Operation history is secondary to the graphical pages. No terminal input is required for integrated functions.','Subtitle'));v.addWidget(self.logbox,1);v.addWidget(button('Export reports',lambda:self.export_report(None)));self.addpage(w)
+ def build_checkra1n(self):
+  self.checkra1n_session=None
+  from checkra1n_ui import build
+  self.addpage(build(self),True)
+ def checkra1n_running(self):return self.checkra1n_session is not None and self.checkra1n_session.terminal.running()
  def build_assistant(self):
   from assistant_ui import build_assistant
   self.addpage(build_assistant(self),True)
@@ -254,11 +259,11 @@ class DeviceManager(QMainWindow):
  def build_setup(self):
   w,v=page();c,l=card();l.addWidget(label('Updates','CardTitle'));self.update_note=label('Get updates from GitHub. Your saved data and engine files are preserved.');l.addWidget(self.update_note);line=QHBoxLayout();line.addWidget(button('Check for updates',self.check_updates));self.update_download=button('Download update',self.download_update);self.update_download.setEnabled(False);line.addWidget(self.update_download);line.addStretch();l.addLayout(line);v.addWidget(c);c,l=card();l.addWidget(label('Linux device services','CardTitle'));l.addWidget(label('Install your distribution’s libimobiledevice utilities, ideviceinstaller and libirecovery packages. usbmuxd must be available; unlock the device and approve Trust when pairing. Optional ffmpeg enables local ringtone creation. The GUI never installs system packages automatically.'));l.addWidget(label('Typical Debian/Ubuntu packages: libimobiledevice-utils usbmuxd ideviceinstaller libirecovery-utils ffmpeg. Package availability/names can vary by distribution.'));l.addWidget(label('The bundled original engine’s native Linux tools are used when available. The supplied archive initially contains download markers; its own setup may be required before all backends appear.'));v.addWidget(c);c,l=card();l.addWidget(label('Original legacy workflows','CardTitle'));l.addWidget(label('For advanced original restore, downgrade, jailbreak, ramdisk and blob methods, the upstream engine remains available in a separate advanced window. It is not the main interface and is not advertised as a completed graphical rewrite.'));l.addWidget(button('Open advanced engine window',self.open_legacy));v.addWidget(c);c,l=card();l.addWidget(label('Credits','CardTitle'));l.addWidget(label('Three.js authors · MIT · github.com/mrdoob/three.js\nSimple Icons contributors · CC0 · simpleicons.org\nLegacy iOS Kit · LukeZGD and contributors · GPL-3.0\nQt for Python / pyte / Ubuntu fonts retain their licenses.'));l.addWidget(label('The 3D rendering code uses Three.js. No 3uTools source, marketplace or proprietary device verification is included.'));v.addWidget(c);v.addStretch();self.addpage(w,True)
  def open_legacy(self):
-  if self.busy:QMessageBox.information(self,'Operation active','Wait for the current operation to finish.');return
+  if self.busy or self.checkra1n_running():QMessageBox.information(self,'Operation active','Wait for the current operation to finish.');return
   if self.legacy is None:
    self.legacy=LegacyWindow();original=self.legacy.launch
    def guarded(wf):
-    if self.busy:QMessageBox.information(self,'Operation active','Wait for the device-service operation to finish.');return
+    if self.busy or self.checkra1n_running():QMessageBox.information(self,'Operation active','Wait for the device-service operation to finish.');return
     original(wf)
    self.legacy.launch=guarded
   self.legacy.show();self.legacy.raise_();self.legacy.activateWindow()
@@ -270,6 +275,6 @@ class DeviceManager(QMainWindow):
    try:Path(path).write_text(json.dumps({'report_kind':'Device service data — not a 3uTools verification report','data':data},indent=2,default=str),encoding='utf-8')
    except OSError as e:QMessageBox.warning(self,'Export failed',str(e))
  def closeEvent(self,event):
-  if self.busy or (self.legacy and self.legacy.terminal.running()):event.ignore();QMessageBox.warning(self,'Operation active','Finish the active operation before closing.');return
+  if self.busy or self.checkra1n_running() or (self.legacy and self.legacy.terminal.running()):event.ignore();QMessageBox.warning(self,'Operation active','Finish the active operation before closing.');return
   if self.legacy:self.legacy.close()
   super().closeEvent(event)

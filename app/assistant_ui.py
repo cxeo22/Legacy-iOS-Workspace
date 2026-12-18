@@ -8,7 +8,7 @@ from assistant_backend import ACTIONS,Plan,generate,local_plan,execute
 def build_assistant(owner):
  from manager import table,rows
  w,v=page();v.addWidget(label('Tell it what you need. Review the steps. Then run.','Subtitle'))
- c,l=card();l.addWidget(label('Your request','CardTitle'));topic=QComboBox();topic.addItems(['Check my iPhone','Fix Trust connection','Download latest app update','Back up my iPhone','Capture screenshot','Custom request with AI']);l.addWidget(topic)
+ c,l=card();l.addWidget(label('Your request','CardTitle'));topic=QComboBox();topic.addItems(['Check my iPhone','Fix Trust connection','Download latest app update','Back up my iPhone','Capture screenshot','Prepare checkra1n','Custom request with AI']);l.addWidget(topic)
  prompt=QPlainTextEdit();prompt.setPlaceholderText('For example: check the battery and storage, then restart my iPhone.');prompt.setMaximumHeight(100);l.addWidget(prompt)
  l.addWidget(label('Gemini is configured by the app publisher. Making a custom action list reads a phone summary and sends its model, iOS, battery and storage with your request to Google. Serial numbers, UDID, names and wireless addresses are excluded. Review the list before anything is changed.'))
  controls=QHBoxLayout();create=button('Make action list',lambda:make(),True);controls.addWidget(create);controls.addStretch();l.addLayout(controls);v.addWidget(c)
@@ -36,7 +36,7 @@ def build_assistant(owner):
   if owner.busy:return
   invalidate();revision=state['revision'];target=owner.device_picker.currentData() or ''
   try:
-   if topic.currentIndex()!=5:received(local_plan(topic.currentText(),target),revision)
+   if topic.currentIndex()!=6:received(local_plan(topic.currentText(),target),revision)
    else:
     request=prompt.toPlainText()
     def plan_task(r):
@@ -76,7 +76,8 @@ def build_assistant(owner):
  def finished(data):
   import json
   output.setPlainText(json.dumps(data,indent=2,default=str));owner.reports['Assistant results']=data
- def show_ai_fields(*args):prompt.setVisible(topic.currentIndex()==5)
+  if 'checkra1n_open' in data:owner.navigate(owner.names.index('checkra1n'))
+ def show_ai_fields(*args):prompt.setVisible(topic.currentIndex()==6)
  topic.currentIndexChanged.connect(show_ai_fields);show_ai_fields()
  topic.currentIndexChanged.connect(invalidate);prompt.textChanged.connect(invalidate);owner.device_picker.currentIndexChanged.connect(invalidate)
  owner.assistant_state=state;owner.assistant_run=run;owner.assistant_create=create;owner.assistant_steps=steps;owner.assistant_cancel=cancel

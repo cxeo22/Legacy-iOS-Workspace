@@ -11,3 +11,5 @@ The distributable does not include the development machine's Qt wheels or venv. 
 - Three.js 0.187.0: Three.js authors, MIT. Offline modules and license in assets/phone3d/vendor. https://github.com/mrdoob/three.js
 - Apple icon: Simple Icons contributors, CC0; license included in assets/phone3d/vendor. Apple trademarks remain Apple's. https://simpleicons.org
 - Qt WebEngine: installed from PyPI via PySide6-Addons[webengine]; retains Qt/Chromium third-party licensing.
+
+- checkra1n: checkra1n team, proprietary upstream binary. Downloaded separately from the official website with pinned checksums; not bundled or reimplemented. https://checkra.in/
