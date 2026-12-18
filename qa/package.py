@@ -1,6 +1,7 @@
 import argparse,hashlib,json,tarfile,zipfile
 from pathlib import Path
 root=Path(__file__).resolve().parent.parent
+PACKAGE='Legacy-iOS-Linux-UI'
 parser=argparse.ArgumentParser();parser.add_argument('--version');args=parser.parse_args()
 if args.version:
  p=root/'release.json';config=json.loads(p.read_text(encoding='utf-8-sig'));config['version']=args.version;p.write_text(json.dumps(config,indent=2)+'\n',encoding='utf-8')
@@ -11,14 +12,14 @@ def include(p):
 files=[p for p in root.rglob('*') if include(p)]
 outputs=[]
 for kind in ('zip','tar.gz'):
- dest=root.parent/(root.name+'.'+kind)
+ dest=root.parent/(PACKAGE+'.'+kind)
  if kind=='zip':
   with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
-   for p in files:z.write(p,root.name+'/'+p.relative_to(root).as_posix())
+   for p in files:z.write(p,PACKAGE+'/'+p.relative_to(root).as_posix())
  else:
   with tarfile.open(dest,'w:gz') as t:
    for p in files:
-    name=root.name+'/'+p.relative_to(root).as_posix();info=t.gettarinfo(str(p),arcname=name)
+    name=PACKAGE+'/'+p.relative_to(root).as_posix();info=t.gettarinfo(str(p),arcname=name)
     if p.suffix=='.sh' or p.name in ('main.py','session_runner.py'):info.mode|=0o111
     with p.open('rb') as f:t.addfile(info,f)
  outputs.append(dest)
