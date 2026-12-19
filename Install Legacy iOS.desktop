@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Legacy iOS Workspace
+Comment=Graphical installer and desktop shortcut setup
+Exec=python3 -c "import pathlib,runpy,sys,urllib.parse; p=urllib.parse.unquote(sys.argv[1].removeprefix('file://')); runpy.run_path(str(pathlib.Path(p).parent/'installer.py'),run_name='__main__')" %k
+Icon=system-software-install
+Terminal=false
+Categories=Utility;System;

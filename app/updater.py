@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parent.parent
 CONFIG=ROOT/'release.json'
 ASSET='Legacy-iOS-Linux-UI.zip'
 ALLOWED={'app','assets'}
-FILES={'requirements.txt','setup-linux.sh','start-linux.sh','install-desktop.py','install-device-services.sh','LICENSE','README.md','THIRD-PARTY.md','CAPABILITIES.json','release.json'}
+FILES={'requirements.txt','setup-linux.sh','start-linux.sh','install-desktop.py','install-device-services.sh','LICENSE','README.md','THIRD-PARTY.md','CAPABILITIES.json','release.json','installer.py','Install Legacy iOS.desktop'}
 def allowed(path):
  p=Path(path)
  return not p.is_absolute() and '..' not in p.parts and '\\' not in str(path) and ':' not in str(path) and (p.parts[0] in ALLOWED or str(p) in FILES)

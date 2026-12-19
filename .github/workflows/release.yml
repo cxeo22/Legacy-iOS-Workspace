@@ -17,6 +17,14 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - run: python qa/package.py --version "${{ github.ref_name }}"
-      - run: gh release create "$GITHUB_REF_NAME" ../Legacy-iOS-Linux-UI.zip ../Legacy-iOS-Linux-UI.tar.gz ../SHA256SUMS.txt --generate-notes
+      - name: Validate graphical installer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-tk xvfb desktop-file-utils
+          desktop-file-validate "Install Legacy iOS.desktop"
+          xvfb-run -a /usr/bin/python3 qa/check_installer_gui.py
+      - name: Build double-click Debian installer
+        run: python qa/build_deb.py
+      - run: gh release create "$GITHUB_REF_NAME" ../Legacy-iOS-Linux-UI.zip ../Legacy-iOS-Linux-UI.tar.gz ../Legacy-iOS-Workspace_*_all.deb ../SHA256SUMS.txt --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

@@ -2,7 +2,19 @@
 
 A pure-black Qt device manager combining original Legacy iOS Kit access with independently implemented open device-service functions. The main interface is graphical: device cards, diagnostics tables, app management, backup forms, firmware metadata and recovery controls. Logs are secondary; the original terminal is confined to a separate advanced window for unconverted legacy workflows.
 
-## Install and run on Linux
+## Easy install — no commands
+
+On Debian, Ubuntu 22.04+, Linux Mint and Kali desktop systems, download the `.deb` installer from the latest GitHub release. Open it with your Software/Package Installer and click Install. Then open Legacy iOS Workspace from the application menu. Its first-run window downloads UI dependencies and offers **Pin a launcher to my desktop / home screen**. Internet and at least 2 GB of free space are needed for first setup.
+
+The `.deb` declares Python, Tk, Qt system-library and native device-tool dependencies for your package manager. It does not launch any device-modification workflow during setup. App setup runs as your normal user and keeps its Python environment separate from system Python.
+
+For source archives, extract the folder and open **Install Legacy iOS.desktop**. Some file managers require a one-time **Allow Launching** or executable permission in Properties. Python 3.10+, Tk and venv must already be present for this portable path; the `.deb` is the simplest route on supported distributions.
+
+After installation, use the app menu or desktop icon. **Settings → Pin app to desktop** creates the shortcut again. Desktop icon visibility depends on your desktop environment.
+
+Managed installs live under your XDG data folder, retain original-engine data/downloaded tools, preserve older managed versions, and do not overwrite newer in-app updates with an older system package. Future dependency changes trigger graphical setup on launch.
+
+## Optional command-line setup
 
 Extract the entire package to a writable Linux folder and run as your normal desktop user:
 
