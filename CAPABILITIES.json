@@ -15,6 +15,26 @@
     "details": "Host/USB checks, verified download, interactive session and post-connection checks. Hardware restrictions remain; no active-jailbreak verdict."
   },
   {
+    "feature": "Batch IPSW downloads",
+    "status": "Integrated",
+    "details": "Multi-version queue from Apple HTTPS servers using IPSW.me catalog metadata; size/checksum verification and user-selected destination. Does not restore firmware."
+  },
+  {
+    "feature": "Device-family 3D preview",
+    "status": "Integrated when WebGL is available",
+    "details": "Illustrative phone/iPad/iPod model selected from the reported product ID, not an exact hardware scan."
+  },
+  {
+    "feature": "Live USB mode",
+    "status": "Integrated on Linux",
+    "details": "Observed DFU/recovery/Apple USB status; multiple attached devices may be ambiguous."
+  },
+  {
+    "feature": "Genuine 3uTools app access",
+    "status": "Separate installed application",
+    "details": "Opens the official installed Linux app; no private 3uTools SDK/engine is embedded."
+  },
+  {
     "feature": "Device information",
     "status": "Integrated",
     "details": "Structured read-only device service report."

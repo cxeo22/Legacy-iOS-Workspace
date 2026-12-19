@@ -125,4 +125,26 @@ class ManagerTests(unittest.TestCase):
    w.device_picker.clear();self.assertFalse(w.assistant_run.isEnabled());self.assertIsNone(w.assistant_state['plan'])
   finally:w.close()
 
+ def test_firmware_catalog_can_select_multiple_versions_without_downloading(self):
+  from ipsw_backend import Firmware
+  from PySide6.QtWidgets import QPushButton
+  from PySide6.QtCore import Qt
+  w=self.new()
+  try:
+   item=Firmware('iPhone10,6','16.7','20H',10,False,'https://appldnld.apple.com/fixture.ipsw','sha256','0'*64)
+   with patch('ipsw_ui.firmwares',return_value={'Name':'Fixture','Records':[item,item],'Skipped':0}),patch.object(w,'job',side_effect=lambda name,fn,callback=None,*args:callback(fn(Mock()))):
+    next(b for b in w.findChildren(QPushButton) if b.text()=='Load versions').click()
+   self.assertEqual(w.ipsw_table.rowCount(),2)
+   next(b for b in w.findChildren(QPushButton) if b.text()=='Select all shown').click()
+   self.assertEqual(w.ipsw_table.item(0,0).checkState(),Qt.Checked);self.assertEqual(w.ipsw_table.item(1,0).checkState(),Qt.Checked)
+   with patch('ipsw_ui.QMessageBox.question',return_value=__import__('PySide6.QtWidgets',fromlist=['QMessageBox']).QMessageBox.No),patch.object(w,'job') as job:
+    next(b for b in w.findChildren(QPushButton) if b.text()=='Download selected').click();job.assert_not_called()
+  finally:w.close()
+ def test_observed_usb_mode_and_tablet_profile(self):
+  w=self.new()
+  try:
+   with patch('checkra1n_backend.usb_modes',return_value={'USB mode':'DFU','Apple USB device count':1}):w.update_usb_mode()
+   self.assertEqual(w.usb_badge.text(),'DFU mode');w.device_art.set_device('iPad13,1');self.assertEqual(w.device_art.profile['family'],'iPad')
+  finally:w.close()
+
 if __name__=='__main__':unittest.main()

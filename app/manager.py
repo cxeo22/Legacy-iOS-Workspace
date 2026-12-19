@@ -11,6 +11,10 @@ CAPABILITIES=[
  ('Crash-report export','Integrated when supported','Copies via idevicecrashreport --keep; device originals retained.'),
  ('Local backup catalog','Integrated locally','Reads bounded metadata; does not verify complete backup contents.'),
  ('checkra1n workflow','Integrated with official binary','Host/USB checks, verified download, interactive session and post-connection checks. Hardware restrictions remain; no active-jailbreak verdict.'),
+ ('Batch IPSW downloads','Integrated','Multi-version queue from Apple HTTPS servers using IPSW.me catalog metadata; size/checksum verification and user-selected destination. Does not restore firmware.'),
+ ('Device-family 3D preview','Integrated when WebGL is available','Illustrative phone/iPad/iPod model selected from the reported product ID, not an exact hardware scan.'),
+ ('Live USB mode','Integrated on Linux','Observed DFU/recovery/Apple USB status; multiple attached devices may be ambiguous.'),
+ ('Genuine 3uTools app access','Separate installed application','Opens the official installed Linux app; no private 3uTools SDK/engine is embedded.'),
  ('Device information','Integrated','Structured read-only device service report.'),
  ('Battery charge / cycles / capacity','Integrated when reported','Missing measurements remain unavailable; no invented health score.'),
  ('Storage report','Integrated when reported','Reported capacities and free space from lockdown.'),
@@ -67,13 +71,28 @@ class DeviceManager(QMainWindow):
   for i,name in enumerate(self.names):
    b=button(name.replace('&','&&'),lambda checked=False,j=i:self.navigate(j));b.setObjectName('Nav');b.setCheckable(True);nav_layout.addWidget(b);self.nav.append(b)
   nav_layout.addStretch();sl.addWidget(label('LOCAL · LINUX','Eyebrow'));sl.addWidget(label('Open device services.\nOriginal legacy engine.'));outer.addWidget(side)
-  right=QVBoxLayout();right.setContentsMargins(0,4,0,0);right.setSpacing(17);header=QHBoxLayout();self.title=label('Device','Title');header.addWidget(self.title);header.addStretch();self.device_picker=QComboBox();self.device_picker.setMinimumWidth(235);self.device_picker.setPlaceholderText('Select device');self.device_picker.currentIndexChanged.connect(self.selected_changed);header.addWidget(self.device_picker);self.refresh_button=button('Connect',self.discover);header.addWidget(self.refresh_button);right.addLayout(header)
+  right=QVBoxLayout();right.setContentsMargins(0,4,0,0);right.setSpacing(17);header=QHBoxLayout();self.title=label('Device','Title');header.addWidget(self.title);header.addStretch();self.usb_badge=label('USB · checking','Pill');header.addWidget(self.usb_badge);self.device_picker=QComboBox();self.device_picker.setMinimumWidth(235);self.device_picker.setPlaceholderText('Select device');self.device_picker.currentIndexChanged.connect(self.selected_changed);header.addWidget(self.device_picker);self.refresh_button=button('Connect',self.discover);header.addWidget(self.refresh_button);right.addLayout(header)
   self.operation=QProgressBar();self.operation.setRange(0,0);self.operation.setFixedHeight(5);self.operation.hide();right.addWidget(self.operation)
   self.stack=QStackedWidget();right.addWidget(self.stack,1);outer.addLayout(right,1)
   self.logbox=QPlainTextEdit();self.logbox.setObjectName('Terminal');self.logbox.setReadOnly(True)
   self.build_device();self.build_diagnostics();self.build_apps();self.build_backups();self.build_firmware();self.build_recovery();self.build_media();self.build_files();self.build_capabilities();self.build_activity();self.build_assistant();self.build_checkra1n();self.build_setup();self.navigate(0)
   self.statusBar().showMessage('Connect your iPhone to begin.')
+  self._last_usb_mode=None;self.usb_timer=QTimer(self);self.usb_timer.setInterval(1500);self.usb_timer.timeout.connect(self.update_usb_mode);self.update_usb_mode();self.usb_timer.start()
   if platform.system()=='Linux':QTimer.singleShot(400,self.discover)
+ def update_usb_mode(self):
+  from checkra1n_backend import usb_modes
+  data=usb_modes();mode=data['USB mode'];self.usb_badge.setToolTip(mode+' · Observed Apple USB devices; multiple connected devices are not uniquely identified.')
+  if 'DFU' in mode and 'Recovery' in mode:title='Multiple USB modes'
+  elif 'DFU' in mode:title='DFU mode'
+  elif 'Recovery' in mode:title='Recovery mode'
+  elif 'No Apple' in mode:title='Disconnected'
+  elif mode=='Requires Linux':title='USB · Linux required'
+  else:title='Apple USB detected'
+  self.usb_badge.setText(title)
+  if mode!=self._last_usb_mode and title in ('DFU mode','Recovery mode'):
+   self.device_note.setText(title+' detected. Normal-mode services are unavailable until the device reconnects normally.')
+  elif mode!=self._last_usb_mode and title=='Disconnected' and self.device_info:self.device_note.setText('Device disconnected. Showing the last-read device information.')
+  self._last_usb_mode=mode
  def navigate(self,index):
   self.stack.setCurrentIndex(index);self.title.setText(self.names[index])
   for i,b in enumerate(self.nav):b.setChecked(i==index)
@@ -85,7 +104,7 @@ class DeviceManager(QMainWindow):
  def selected_changed(self):
   self.device_info={};self.app_records=[];self.reports={};rows(self.info_table,[]);rows(self.diag_table,[]);rows(self.battery_table,[]);rows(self.apps_table,[])
   for widget in self.stat_values:widget.setText('—')
-  self.show_overview({})
+  self.show_overview({});self.device_art.set_device('')
   self.device_name.setText('Your iPhone.\nAll in one place.');self.device_note.setText('Connect your iPhone, then refresh its details.')
  def job(self,name,fn,callback=None,progress=None):
   if self.busy or self.checkra1n_running() or (self.legacy and self.legacy.terminal.running()):QMessageBox.information(self,'Operation active','Finish the current operation before starting another.');return
@@ -113,7 +132,7 @@ class DeviceManager(QMainWindow):
    self.statusBar().showMessage(f'{len(items)} device(s) found. Choose one, then Refresh.')
   self.job('Discover devices',lambda r:r.discover(),got)
  def build_device(self):
-  w,v=page();hero,h=card();row=QHBoxLayout();copy=QVBoxLayout();copy.addWidget(label('YOUR IPHONE. YOUR TOOLS.','Eyebrow'));self.device_name=label('Your iPhone.\nAll in one place.','HeroTitle');copy.addWidget(self.device_name);self.device_note=label('Connect with USB. Unlock your iPhone and tap Trust when asked.','Subtitle');copy.addWidget(self.device_note);actions=QHBoxLayout();actions.addWidget(button('Refresh',self.load_device,True));actions.addWidget(button('Trust',lambda:self.target_job('Pair device',lambda r,u:r.pair(u),warning='Create a host pairing. Confirm Trust on the device when prompted.')));actions.addStretch();copy.addLayout(actions);row.addLayout(copy,3);row.addWidget(DeviceArt(),1);h.addLayout(row);v.addWidget(hero)
+  w,v=page();hero,h=card();row=QHBoxLayout();copy=QVBoxLayout();copy.addWidget(label('YOUR IPHONE. YOUR TOOLS.','Eyebrow'));self.device_name=label('Your iPhone.\nAll in one place.','HeroTitle');copy.addWidget(self.device_name);self.device_note=label('Connect with USB. Unlock your iPhone and tap Trust when asked.','Subtitle');copy.addWidget(self.device_note);actions=QHBoxLayout();actions.addWidget(button('Refresh',self.load_device,True));actions.addWidget(button('Trust',lambda:self.target_job('Pair device',lambda r,u:r.pair(u),warning='Create a host pairing. Confirm Trust on the device when prompted.')));actions.addStretch();copy.addLayout(actions);row.addLayout(copy,3);self.device_art=DeviceArt();row.addWidget(self.device_art,1);h.addLayout(row);v.addWidget(hero)
   line=QHBoxLayout();self.stat_values=[]
   for name in ('Model','iOS version','Battery charge','Available storage'):
    c,l=card();l.addWidget(label(name,'Eyebrow'));value=label('—','CardTitle');self.stat_values.append(value);l.addWidget(value);line.addWidget(c)
@@ -139,7 +158,7 @@ class DeviceManager(QMainWindow):
     except BackendError as e:data['Unavailable'][name]=str(e)
    return data
   def got(data):
-   info=data['Device'];self.device_info=info;self.device_name.setText(str(info.get('DeviceName') or info.get('ProductType') or 'Connected device'));self.device_note.setText('Connected via USB · '+str(info.get('UniqueDeviceID') or self.device_picker.currentData()))
+   info=data['Device'];self.device_info=info;self.device_art.set_device(info.get('ProductType',''));self.device_name.setText(str(info.get('DeviceName') or info.get('ProductType') or 'Connected device'));self.device_note.setText('Connected via USB · '+str(info.get('UniqueDeviceID') or self.device_picker.currentData()))
    vals=[info.get('ProductType'),info.get('ProductVersion'),None,None];bat=data.get('Battery',{}).get('Summary',{});charge=bat.get('Charge (%)');vals[2]=str(charge)+'%' if charge is not None else None
    storage=data.get('Storage',{});free=storage.get('TotalDataAvailable')
    if isinstance(free,(float,int)):vals[3]=f'{free/(1024**3):.1f} GiB'
@@ -214,7 +233,7 @@ class DeviceManager(QMainWindow):
    return data
   self.job('Backup metadata',read,lambda d:self.backup_note.setText(json.dumps(d,indent=2,default=str)))
  def build_firmware(self):
-  w,v=page();v.addWidget(label('Choose firmware and inspect its real manifest before making a restore plan.','Subtitle'));bar=QHBoxLayout();bar.addWidget(button('Choose IPSW…',self.choose_firmware,True));bar.addWidget(button('Compare product type',self.compare_firmware));bar.addWidget(button('Legacy restore engine…',self.open_legacy));bar.addStretch();v.addLayout(bar);self.fw_table=table(['Firmware field','Manifest value']);v.addWidget(self.fw_table,1);self.fw_note=label('No firmware selected.');v.addWidget(self.fw_note);v.addWidget(label('A product-type match is not proof of signing, SEP/baseband compatibility or restore eligibility. The original legacy restore pipelines have not yet been converted into graphical state machines; the advanced engine remains available separately.'));self.addpage(w)
+  w,v=page();from ipsw_ui import build;v.addWidget(build(self));v.addWidget(label('Choose firmware and inspect its real manifest before making a restore plan.','Subtitle'));bar=QHBoxLayout();bar.addWidget(button('Choose IPSW…',self.choose_firmware,True));bar.addWidget(button('Compare product type',self.compare_firmware));bar.addWidget(button('Legacy restore engine…',self.open_legacy));bar.addStretch();v.addLayout(bar);self.fw_table=table(['Firmware field','Manifest value']);v.addWidget(self.fw_table,1);self.fw_note=label('No firmware selected.');v.addWidget(self.fw_note);v.addWidget(label('A product-type match is not proof of signing, SEP/baseband compatibility or restore eligibility. The original legacy restore pipelines have not yet been converted into graphical state machines; the advanced engine remains available separately.'));self.addpage(w,True)
  def choose_firmware(self):
   p,_=QFileDialog.getOpenFileName(self,'Select IPSW','','Apple firmware (*.ipsw)')
   if p:self.job('Firmware manifest',lambda r:firmware_info(p),self.show_firmware)
@@ -226,8 +245,16 @@ class DeviceManager(QMainWindow):
  def exit_recovery(self):
   e=self.ecid.text().strip()
   if QMessageBox.warning(self,'Exit recovery','Reboot recovery device with ECID '+e+' into normal mode?',QMessageBox.Yes|QMessageBox.No)==QMessageBox.Yes:self.job('Exit recovery',lambda r:r.exit_recovery(e),lambda d:self.recovery_output.setPlainText(d))
+ def open_threeu(self):
+  from official_tools import installed
+  from PySide6.QtCore import QProcess
+  path=installed()
+  if not path:QMessageBox.information(self,'3uTools not installed','Install the genuine Linux app from https://www.3u.com/ first. This app does not contain its private engine.');return
+  if QMessageBox.question(self,'Open genuine 3uTools','Open the installed official app in its own window?\n'+path,QMessageBox.Yes|QMessageBox.No)!=QMessageBox.Yes:return
+  started=QProcess.startDetached(path,[])
+  if not started[0]:QMessageBox.warning(self,'Could not open','The installed 3uTools app did not start.')
  def build_media(self):
-  w,v=page();c,l=card();l.addWidget(label('Device screenshot','CardTitle'));l.addWidget(label('Save a screenshot through the device screenshot service. Availability depends on iOS and developer-service support.'));l.addWidget(button('Capture screenshot…',self.screenshot,True));v.addWidget(c)
+  w,v=page();official,ol=card();ol.addWidget(label('Genuine 3uTools','CardTitle'));ol.addWidget(label('Open the separately installed official Linux app to use its own features. This workspace does not recreate or embed its private engine.'));ol.addWidget(button('Open installed 3uTools',self.open_threeu));ol.addWidget(button('Official download page',lambda:__import__('PySide6.QtGui',fromlist=['QDesktopServices']).QDesktopServices.openUrl(__import__('PySide6.QtCore',fromlist=['QUrl']).QUrl('https://www.3u.com/'))));v.addWidget(official);c,l=card();l.addWidget(label('Device screenshot','CardTitle'));l.addWidget(label('Save a screenshot through the device screenshot service. Availability depends on iOS and developer-service support.'));l.addWidget(button('Capture screenshot…',self.screenshot,True));v.addWidget(c)
   c,l=card();l.addWidget(label('Make a ringtone','CardTitle'));l.addWidget(label('Create a local AAC/M4R ringtone with ffmpeg. This does not import it into the device ringtone library.'));form=QFormLayout();self.ringtone_start=QDoubleSpinBox();self.ringtone_start.setRange(0,86400);self.ringtone_duration=QDoubleSpinBox();self.ringtone_duration.setRange(1,30);self.ringtone_duration.setValue(30);form.addRow('Start (seconds)',self.ringtone_start);form.addRow('Length (seconds)',self.ringtone_duration);l.addLayout(form);l.addWidget(button('Choose audio & convert…',self.ringtone));v.addWidget(c)
   c,l=card();l.addWidget(label('Compress / convert an image','CardTitle'));l.addWidget(label('Export a local image as a new JPEG. Existing files are preserved; this does not manage the device photo library.'));l.addWidget(button('Choose local image…',self.convert_image));v.addWidget(c);v.addStretch();self.addpage(w,True)
  def screenshot(self):
@@ -296,4 +323,4 @@ class DeviceManager(QMainWindow):
   if self.media_session is not None:event.ignore();QMessageBox.information(self,'Media connected','Disconnect media in Files & Photos before closing.');self.navigate(self.names.index('Files & Photos'));return
   if self.busy or self.checkra1n_running() or (self.legacy and self.legacy.terminal.running()):event.ignore();QMessageBox.warning(self,'Operation active','Finish the active operation before closing.');return
   if self.legacy:self.legacy.close()
-  super().closeEvent(event)
+  self.usb_timer.stop();super().closeEvent(event)

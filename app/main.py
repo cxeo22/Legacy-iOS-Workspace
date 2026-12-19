@@ -52,6 +52,8 @@ QTableWidget{background:#000000;alternate-background-color:#000000;border:1px so
 QTableWidget::item{padding:9px 10px;border:0;}
 QHeaderView::section{background:#000000;color:#aaaaaa;border:0;border-bottom:1px solid #333333;padding:12px 10px;font-weight:600;}
 QTableCornerButton::section{background:#000000;border:0;}
+QCheckBox::indicator,QTableView::indicator{width:17px;height:17px;border:1px solid #888888;border-radius:4px;background:#000000;}
+QCheckBox::indicator:checked,QTableView::indicator:checked{background:#ffffff;border-color:#ffffff;}
 QProgressBar{background:#000000;border:0;border-radius:2px;}
 QProgressBar::chunk{background:#ffffff;border-radius:2px;}
 '''
@@ -72,16 +74,21 @@ def page():
 
 class DeviceArt(QWidget):
     def __init__(self):
-        super().__init__();self.setMinimumSize(230,245);self.phone=QPixmap(str(ROOT/'assets'/'iphone-4.png'));self.web=None
+        super().__init__();from device_model import profile;self.profile=profile();self.setMinimumSize(230,245);self.phone=QPixmap(str(ROOT/'assets'/'iphone-4.png'));self.web=None
         if QApplication.instance() and QApplication.platformName()!='offscreen':
             self.web=make_view(self,self.use_fallback)
             if self.web:
-                layout=QVBoxLayout(self);layout.setContentsMargins(0,0,0,0);layout.addWidget(self.web)
+                layout=QVBoxLayout(self);layout.setContentsMargins(0,0,0,0);layout.addWidget(self.web);self.web.loadFinished.connect(lambda ok:self.apply_profile() if ok else None)
         self.setToolTip('3D iPhone · drag to rotate · Space or Pause stops rotation')
         self.setAccessibleName('Photorealistic black iPhone 4 with Apple logo')
+    def set_device(self,product):
+        from device_model import profile
+        self.profile=profile(product);self.setAccessibleName('Illustrative 3D '+self.profile['family']+' '+self.profile['product']);self.setToolTip('Illustrative '+self.profile['family']+' model · drag to rotate');self.apply_profile();self.update()
+    def apply_profile(self):
+        if self.web:self.web.page().runJavaScript('window.setDeviceModel && window.setDeviceModel('+json.dumps(self.profile)+')')
     def use_fallback(self):
         if self.web:self.web.hide()
-        self.setToolTip('3D renderer unavailable; showing the static iPhone image.');self.update()
+        self.setToolTip('3D renderer unavailable; showing a static device preview.');self.update()
     def hideEvent(self,event):
         if self.web:self.web.page().runJavaScript('window.setPhoneActive && window.setPhoneActive(false)')
         super().hideEvent(event)
@@ -90,7 +97,9 @@ class DeviceArt(QWidget):
         super().showEvent(event)
     def paintEvent(self,event):
         p=QPainter(self);p.setRenderHint(QPainter.SmoothPixmapTransform)
-        if not self.phone.isNull():
+        if self.profile['family']=='iPad':
+            width=min(self.width()*.75,self.height()*.65);height=width*1.36;x=(self.width()-width)/2;y=(self.height()-height)/2;p.setPen(QPen(QColor('#999999'),2));p.setBrush(QColor('#111111'));p.drawRoundedRect(QRectF(x,y,width,height),14,14);p.setPen(QPen(QColor('#333333'),1));p.setBrush(QColor('#000000'));p.drawRoundedRect(QRectF(x+10,y+17,width-20,height-34),6,6)
+        elif not self.phone.isNull():
             image=self.phone.scaled(self.size(),Qt.KeepAspectRatio,Qt.SmoothTransformation)
             p.drawPixmap((self.width()-image.width())//2,(self.height()-image.height())//2,image)
         p.end()

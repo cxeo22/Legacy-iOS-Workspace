@@ -15,3 +15,6 @@ The distributable does not include the development machine's Qt wheels or venv. 
 - checkra1n: checkra1n team, proprietary upstream binary. Downloaded separately from the official website with pinned checksums; not bundled or reimplemented. https://checkra.in/
 
 - ifuse and libimobiledevice: external distribution packages used for read-only AFC/House Arrest mounts and device-service utilities. Their upstream licenses remain with the installed packages. https://github.com/libimobiledevice/ifuse and https://libimobiledevice.org/
+
+- IPSW.me public API: device/firmware catalog and metadata, credited in the download UI. No source code copied; IPSWs are fetched from Apple hosts. https://api.ipsw.me/
+- 3uTools: proprietary separately installed official app; launcher access only. No binaries, assets or private SDK bundled. https://www.3u.com/

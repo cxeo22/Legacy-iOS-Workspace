@@ -44,3 +44,7 @@ checkra1n build: 59 tests, 58 passed, 1 Linux PTY skip. Compatibility boundaries
 Expanded management build: 70 tests run, 69 passed, one Linux PTY skip. Added real-fixture file listing/copy and destination preservation checks; readonly/UDID/app-document ifuse command checks; crash --keep arguments; partial service failures; bounded backup metadata; observed USB modes; conservative postflight interpretation; AI export-path review. No physical phone, FUSE mount or jailbreak was modified/tested.
 
 Final expanded build: 72 tests, 71 passed, one Linux-only skip. Added available-model selection/cache and no-model rejection checks. Live Gemini request using gemini-flash-lite-latest returned a valid check_updates plan; no proposed action was executed.
+
+Firmware/model/status build: 81 tests run, 80 passed, one Linux-only skip. Added Apple host checks, real-fixture streamed checksum verification, checksum failure/cancel cleanup, existing-file preservation, disk-space and duplicate checks, catalog rejection, multi-select UI and observed USB badge/profile tests. Live IPSW.me device catalog checked. Browser WebGL rendered and rotated an illustrative iPad with logo. No full-size IPSW or physical-device transitions tested; official 3uTools was not installed/launched on this host. No activation/cryptographic bypass features added.
+
+Final total: 82 tests run, 81 passed, one Linux-only skip. AI firmware-navigation action opens the queue without initiating a download.

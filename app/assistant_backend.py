@@ -4,6 +4,8 @@ from dataclasses import dataclass
 ACTIONS={
  'checkra1n_environment':('Check jailbreak host','Check Linux, CPU, official binary and USB modes','Read-only host checks'),
  'checkra1n_postflight':('Verify connection after checkra1n','Read normal-mode connection, pairing and package-manager app presence','Does not prove active jailbreak privileges'),
+ 'ipsw_open':('Open IPSW download queue','Open Firmware to select versions and destination','No automatic firmware download or restore'),
+ 'usb_status':('Read USB mode','Observe Apple USB DFU/recovery status','Read-only host observation; multiple devices may be ambiguous'),
  'media_open':('Open Files & Photos','Open the read-only media browser','Connect and export remain explicit UI actions'),
  'device_services':('Read device services','Query battery, storage and iTunes service fields','Read-only device data kept local'),
  'crash_reports':('Copy crash reports','Copy crash logs to a new folder you choose','Device originals are retained; local files may contain personal data'),
@@ -28,7 +30,7 @@ ACTIONS={
  'download_update':('Download app update','Download and checksum-verify latest GitHub ZIP; stage for next launch','Writes .updates; app files change next launch'),
 }
 PATH_ACTIONS={'crash_reports','backup','screenshot','install_ipa'}
-DEVICE_ACTIONS=set(ACTIONS)-{'discover','check_updates','download_update','checkra1n_download','checkra1n_open','checkra1n_environment','media_open'}
+DEVICE_ACTIONS=set(ACTIONS)-{'discover','check_updates','download_update','checkra1n_download','checkra1n_open','checkra1n_environment','media_open','ipsw_open','usb_status'}
 @dataclass(frozen=True)
 class Plan:
  actions:tuple
@@ -138,6 +140,10 @@ def execute(plan,runner,approved=False,cancel=None,emit=lambda *args:None):
    elif action=='checkra1n_postflight':
     from checkra1n_backend import postflight
     result=postflight(runner,plan.target)
+   elif action=='ipsw_open':result='Open Firmware; choose versions and destination before download confirmation.'
+   elif action=='usb_status':
+    from checkra1n_backend import usb_modes
+    result=usb_modes()
    elif action=='media_open':result='Open Files & Photos; connect media manually.'
    elif action=='device_services':result=runner.services(plan.target)
    elif action=='checkra1n_check':

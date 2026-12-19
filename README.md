@@ -108,3 +108,15 @@ The checkra1n workflow now includes host/CPU/binary checks, observed Apple USB m
 These are independently implemented Linux device-management functions, not imported proprietary 3uTools source or a complete 3uTools clone. The official checkra1n binary still owns its exploit and DFU interaction; its full private implementation is not rewritten here. Physical Linux USB/FUSE/DFU workflows remain unvalidated on this Windows development host.
 
 Gemini planning now selects an available lightweight text model using the shared key’s model list, with a short in-memory cache. A live planning request succeeded and returned a check_updates action list without executing anything. It uses the same shared key, with no fallback to another credential.
+
+## Multi-version IPSW downloads and device preview
+
+Firmware now has a multi-select iOS download table. Browse iPhone/iPad/iPod models, use your connected product ID, or enter one. Tick versions, choose Downloads or another directory, then confirm the total queue size. Metadata is from IPSW.me's public API. Firmware bytes are restricted to configured Apple HTTPS download hosts; each file's expected size and SHA256 (or SHA1 for older catalog entries) are verified before publication. Existing valid files are reused; other existing files are never overwritten. A failed file does not silently replace an existing IPSW. Stop removes this app's incomplete temporary file and keeps completed downloads. Downloads do not resume and do not perform a restore. Catalog signing status can change and is not a restore eligibility guarantee.
+
+The offline Three.js scene switches between illustrative iPhone/iPad/iPod families based on ProductType, including home-button/full-screen layout distinctions. These are original approximate meshes, not exact device scans or proprietary 3uTools assets. A static fallback is used where WebGL fails. A global header badge observes Linux Apple USB modes and explicitly shows DFU or Recovery; multiple attached devices cannot always be uniquely associated with the selected normal-mode UDID. Last-read model information may remain visible after disconnection.
+
+Tools provides access to the genuine separately installed 3uTools Linux app and its official download page. It opens as its own app; private 3uTools code, libraries and services are not embedded or imitated. No activation-bypass integration is included. No new cryptographic boot/activation bypass implementation or automation is added.
+
+Sources: https://api.ipsw.me/ and https://www.3u.com/ . Full-size IPSW transfer and physical USB mode transitions have not been tested here; streaming/download behavior was tested using small fixtures, and the live catalog was checked. The updated iPad scene rendered and rotated successfully in browser WebGL.
+
+AI reviewed actions can open the Firmware download queue and report observed USB modes. Version selection and download confirmation remain in the queue UI.

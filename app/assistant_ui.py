@@ -78,6 +78,7 @@ def build_assistant(owner):
   output.setPlainText(json.dumps(data,indent=2,default=str));owner.reports['Assistant results']=data
   if 'checkra1n_open' in data:owner.navigate(owner.names.index('checkra1n'))
   if 'media_open' in data:owner.navigate(owner.names.index('Files & Photos'))
+  if 'ipsw_open' in data:owner.navigate(owner.names.index('Firmware'))
  def show_ai_fields(*args):prompt.setVisible(topic.currentIndex()==6)
  topic.currentIndexChanged.connect(show_ai_fields);show_ai_fields()
  topic.currentIndexChanged.connect(invalidate);prompt.textChanged.connect(invalidate);owner.device_picker.currentIndexChanged.connect(invalidate)
