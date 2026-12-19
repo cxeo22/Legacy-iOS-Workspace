@@ -139,6 +139,8 @@ class ManagerTests(unittest.TestCase):
    self.assertEqual(w.ipsw_table.item(0,0).checkState(),Qt.Checked);self.assertEqual(w.ipsw_table.item(1,0).checkState(),Qt.Checked)
    with patch('ipsw_ui.QMessageBox.question',return_value=__import__('PySide6.QtWidgets',fromlist=['QMessageBox']).QMessageBox.No),patch.object(w,'job') as job:
     next(b for b in w.findChildren(QPushButton) if b.text()=='Download selected').click();job.assert_not_called()
+   from PySide6.QtWidgets import QComboBox
+   product=next(combo for combo in w.findChildren(QComboBox) if combo.isEditable());product.setEditText('iPad13,1');self.assertEqual(w.ipsw_table.rowCount(),0)
   finally:w.close()
  def test_observed_usb_mode_and_tablet_profile(self):
   w=self.new()

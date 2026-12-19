@@ -14,7 +14,7 @@ def build(owner):
  downloads=QStandardPaths.writableLocation(QStandardPaths.DownloadLocation) or str(Path.home()/'Downloads');destination=QLineEdit(downloads);destination.setReadOnly(True);row=QHBoxLayout();row.addWidget(destination,1);choose=button('Choose folder',lambda:choose_folder());quick=button('Downloads',lambda:destination.setText(downloads));row.addWidget(choose);row.addWidget(quick);l.addLayout(row)
  actions=QHBoxLayout();select=button('Select all shown',lambda:select_all(True));clear=button('Clear selection',lambda:select_all(False));start=button('Download selected',lambda:download(),True);cancel_event=threading.Event();stop=button('Stop downloads',lambda:cancel_event.set());stop.setEnabled(False)
  for widget in (select,clear,start,stop):actions.addWidget(widget)
- l.addLayout(actions);note=label('Choose a device and load versions. Catalog: IPSW.me; downloads: Apple servers. Signing status can change. Downloading an unsigned IPSW does not make it restorable.');l.addWidget(note);l.addWidget(label('IPSW.me catalog · Apple-hosted downloads · Signing status changes; unsigned firmware may not be restorable.'));state={'items':[],'shown':[]}
+ l.addLayout(actions);note=label('Choose a device and load versions. Catalog: IPSW.me; downloads: Apple servers. Signing status can change. Downloading an unsigned IPSW does not make it restorable.');l.addWidget(note);l.addWidget(label('IPSW.me catalog · Apple-hosted downloads · Signing status changes; unsigned firmware may not be restorable.'));state={'items':[],'shown':[],'revision':0}
  def product_value():return product.currentData() if product.currentData() and product.currentText()==product.itemText(product.currentIndex()) else product.currentText().strip()
  def models():
   def got(items):
@@ -31,9 +31,13 @@ def build(owner):
   for i,item in enumerate(state['shown']):
    check=QTableWidgetItem();check.setFlags(Qt.ItemIsEnabled|Qt.ItemIsUserCheckable);check.setCheckState(Qt.Unchecked);records.setItem(i,0,check)
    for j,text in enumerate([item.version,item.build,f'{item.size/1024**3:.2f} GiB','Signed' if item.signed else 'Unsigned','Ready'],1):records.setItem(i,j,QTableWidgetItem(text))
+ def invalidate(*args):
+  state['revision']+=1;state['items']=[];state['shown']=[];records.setRowCount(0);note.setText('Device changed. Load versions for the selected product.')
  def load():
-  value=product_value()
-  def got(data):state['items']=data['Records'];show();note.setText(data['Name']+' · '+str(len(state['items']))+' downloadable records · '+str(data['Skipped'])+' unsupported catalog entries omitted.')
+  value=product_value();revision=state['revision']
+  def got(data):
+   if revision!=state['revision']:return
+   state['items']=data['Records'];show();note.setText(data['Name']+' · '+str(len(state['items']))+' downloadable records · '+str(data['Skipped'])+' unsupported catalog entries omitted.')
   owner.job('Load iOS versions',lambda r:firmwares(value),got)
  def select_all(value):
   for i in range(records.rowCount()):records.item(i,0).setCheckState(Qt.Checked if value else Qt.Unchecked)
@@ -61,4 +65,4 @@ def build(owner):
   owner.job('Download selected IPSWs',lambda r:batch(items,folder,cancel_event,lambda *data:r.emit('__ipsw__'+json.dumps(data))),finished,progress)
   if owner.worker:owner.worker.signals.done.connect(lambda:set_busy(False))
   else:set_busy(False)
- signed.toggled.connect(show);owner.ipsw_table=records;return c
+ product.currentTextChanged.connect(invalidate);signed.toggled.connect(show);owner.ipsw_table=records;return c
